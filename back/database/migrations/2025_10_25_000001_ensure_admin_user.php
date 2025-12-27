@@ -11,12 +11,22 @@ return new class extends Migration
      */
     public function up(): void
     {
+        $email = env('ADMIN_EMAIL') ?? config('app.bootstrap_admin_email');
+        $password = env('ADMIN_PASSWORD') ?? config('app.bootstrap_admin_password');
+        $name = env('ADMIN_NAME') ?? config('app.bootstrap_admin_name', 'Administrador');
+        $role = env('ADMIN_ROLE') ?? config('app.bootstrap_admin_role', 'admin');
+
+        if (! $email || ! $password) {
+            // Sin credenciales configuradas no se crea usuario.
+            return;
+        }
+
         DB::table('users')->updateOrInsert(
-            ['email' => 'morellfrancisco@gmail.com'],
+            ['email' => $email],
             [
-                'name' => 'Francisco Morell',
-                'password' => Hash::make('Pancho17'),
-                'role' => 'admin',
+                'name' => $name,
+                'password' => Hash::make($password),
+                'role' => $role,
                 'updated_at' => now(),
                 'created_at' => now(),
             ]
@@ -28,11 +38,14 @@ return new class extends Migration
      */
     public function down(): void
     {
+        $email = env('ADMIN_EMAIL') ?? config('app.bootstrap_admin_email');
+
+        if (! $email) {
+            return;
+        }
+
         DB::table('users')
-            ->where('email', 'morellfrancisco@gmail.com')
-            ->update([
-                'role' => 'operator',
-                'updated_at' => now(),
-            ]);
+            ->where('email', $email)
+            ->delete();
     }
 };

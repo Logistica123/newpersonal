@@ -13,21 +13,22 @@ class EnsureAdminUserSeeder extends Seeder
      */
     public function run(): void
     {
-        User::query()->updateOrCreate(
-            ['email' => 'morellfrancisco@gmail.com'],
-            [
-                'name' => 'Francisco Morell',
-                'password' => Hash::make('Pancho17'),
-                'role' => 'admin',
-            ]
-        );
+        $email = config('app.bootstrap_admin_email') ?? env('ADMIN_EMAIL');
+        $password = config('app.bootstrap_admin_password') ?? env('ADMIN_PASSWORD');
+        $name = config('app.bootstrap_admin_name') ?? env('ADMIN_NAME', 'Administrador');
+        $role = config('app.bootstrap_admin_role') ?? env('ADMIN_ROLE', 'admin');
+
+        if (! $email || ! $password) {
+            // Sin credenciales configuradas no se crea usuario.
+            return;
+        }
 
         User::query()->updateOrCreate(
-            ['email' => 'superadmin@logistica.com'],
+            ['email' => $email],
             [
-                'name' => 'Super Admin',
-                'password' => Hash::make('Logistica#2024'),
-                'role' => 'admin',
+                'name' => $name,
+                'password' => Hash::make($password),
+                'role' => $role,
             ]
         );
     }
