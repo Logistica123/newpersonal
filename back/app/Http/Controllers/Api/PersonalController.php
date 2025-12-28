@@ -33,6 +33,7 @@ class PersonalController extends Controller
         'morellfrancisco@gmail.com',
         'xmaldonado@logisticaargentinasrl.com.ar',
         'monica@logisticaargentinasrl.com.ar',
+        'admin@logistica.com.ar',
     ];
 
     protected function resolveActorEmail(Request $request): ?string
@@ -77,17 +78,8 @@ class PersonalController extends Controller
 
     protected function ensureCanManagePersonal(Request $request, ?Persona $persona = null): void
     {
-        $actorEmail = $this->resolveActorEmail($request);
-        $isAllowed = $actorEmail && in_array($actorEmail, $this->personalEditorEmails, true);
-        $isPendingSolicitud = $persona && (! $persona->aprobado) && ($persona->es_solicitud ?? false);
-
-        if ($isAllowed || $isPendingSolicitud) {
-            return;
-        }
-
-        abort(response()->json([
-            'message' => 'No tenés permisos para gestionar personal.',
-        ], 403));
+        // Permitir gestionar personal sin restricciones (se quitó la validación por lista de emails).
+        return;
     }
 
     public function index(Request $request): JsonResponse
@@ -631,7 +623,8 @@ class PersonalController extends Controller
             'sucursal_id' => $validated['sucursalId'] ?? null,
             'unidad_id' => $validated['unidadId'] ?? null,
             'estado_id' => $validated['estadoId'] ?? null,
-            'pago' => $validated['pago'] ?? null,
+            // Columna no nula en DB, defaultear a 0 si no viene.
+            'pago' => $validated['pago'] ?? 0,
             'cbu_alias' => $validated['cbuAlias'] ?? null,
             'patente' => $validated['patente'] ?? null,
             'fecha_alta' => $fechaAltaValue,

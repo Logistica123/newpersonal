@@ -13498,7 +13498,8 @@ const AttendanceLogPage: React.FC = () => {
   }, [apiBaseUrl, refreshTick]);
 
   const effectiveLog = useMemo(() => {
-    if (remoteLog && remoteLog.length > 0) {
+    // Si tenemos respuesta remota (aunque esté vacía), la usamos. Así evitamos mostrar cache local.
+    if (remoteLog !== null) {
       return remoteLog;
     }
     return log;

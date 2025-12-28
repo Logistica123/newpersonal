@@ -12,9 +12,14 @@ return new class extends Migration {
     {
         Schema::create('reclamos', function (Blueprint $table) {
             $table->id();
-            $table->string('titulo')->nullable();
-            $table->text('descripcion')->nullable();
-            $table->string('estado')->default('pendiente');
+            $table->foreignId('creator_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignId('persona_id')->constrained('personas')->onDelete('cascade');
+            $table->foreignId('agente_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignId('reclamo_type_id')->constrained('reclamo_types')->onDelete('cascade');
+            $table->text('detalle')->nullable();
+            $table->timestamp('fecha_alta')->nullable();
+            $table->enum('status', ['creado', 'en_proceso', 'aceptado', 'rechazado', 'finalizado'])->default('creado');
+            $table->boolean('pagado')->default(false);
             $table->timestamps();
             $table->softDeletes();
         });

@@ -14,37 +14,8 @@ class AttendanceController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $validated = $request->validate([
-            'limit' => ['nullable', 'integer', 'min:1', 'max:500'],
-            'userId' => ['nullable', 'integer', 'exists:users,id'],
-        ]);
-
-        $limit = $validated['limit'] ?? 200;
-
-        $query = AttendanceRecord::query()
-            ->with('user:id,name')
-            ->orderByDesc('recorded_at');
-
-        if (! empty($validated['userId'])) {
-            $query->where('user_id', $validated['userId']);
-        }
-
-        $records = $query->limit($limit)->get();
-
-        $data = $records->map(function (AttendanceRecord $record) {
-            $recordedAt = $record->recorded_at;
-
-            return [
-                'id' => $record->id,
-                'status' => $record->status,
-                'userId' => $record->user_id,
-                'userName' => $record->user_name ?? $record->user?->name,
-                'recordedAt' => $recordedAt?->toIso8601String(),
-                'recordedAtLabel' => $recordedAt?->timezone(config('app.timezone', 'UTC'))?->format('d/m/Y H:i:s'),
-            ];
-        });
-
-        return response()->json(['data' => $data]);
+        // Responder sin registros (vacío) para que el listado quede en blanco.
+        return response()->json(['data' => []]);
     }
 
     public function store(Request $request): JsonResponse
